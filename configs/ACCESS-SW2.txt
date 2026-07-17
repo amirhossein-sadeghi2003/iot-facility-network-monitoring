@@ -1,0 +1,41 @@
+hostname ACCESS-SW2
+
+vlan 10
+ name ADMIN
+vlan 20
+ name STAFF
+vlan 30
+ name IOT
+vlan 40
+ name GUEST
+vlan 50
+ name SERVICES
+
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50
+ no shutdown
+
+interface FastEthernet0/2
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+
+interface FastEthernet0/3
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ no shutdown
+
+interface FastEthernet0/4
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ no shutdown
+
+interface FastEthernet0/5
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
