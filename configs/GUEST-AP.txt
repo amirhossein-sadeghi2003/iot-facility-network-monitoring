@@ -1,0 +1,12 @@
+device: GUEST-AP
+uplink: ACCESS-SW2 FastEthernet0/5
+access-vlan: 40
+
+ssid: FACILITY-GUEST
+authentication: WPA2-PSK
+encryption: AES
+passphrase: GuestNet2026
+
+client: GUEST-LAPTOP
+wireless-module: WPC300N
+addressing: DHCP
