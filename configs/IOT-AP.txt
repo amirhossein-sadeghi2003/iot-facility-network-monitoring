@@ -1,0 +1,12 @@
+device: IOT-AP
+uplink: ACCESS-SW2 FastEthernet0/6
+access-vlan: 30
+
+ssid: FACILITY-IOT
+authentication: WPA2-PSK
+encryption: AES
+addressing: DHCP
+
+connected-devices:
+- TEMP-SENSOR
+- COOLING-FAN
