@@ -10,3 +10,7 @@ addressing: DHCP
 connected-devices:
 - TEMP-SENSOR
 - COOLING-FAN
+- MOTION-SENSOR
+- SECURITY-LIGHT
+- SMOKE-SENSOR
+- FIRE-ALARM

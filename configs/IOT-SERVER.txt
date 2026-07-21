@@ -7,6 +7,10 @@ registration-service: enabled
 registered-devices:
 - TEMP-SENSOR
 - COOLING-FAN
+- MOTION-SENSOR
+- SECURITY-LIGHT
+- SMOKE-SENSOR
+- FIRE-ALARM
 
 automation-rules:
 - name: High Temperature Cooling
@@ -16,3 +20,19 @@ automation-rules:
 - name: Normal Temperature Stop
   condition: TEMP-SENSOR temperature < 22 C
   action: set COOLING-FAN status to Off
+
+- name: Motion Lighting
+  condition: MOTION-SENSOR on is true
+  action: set SECURITY-LIGHT status to On
+
+- name: No Motion Light Off
+  condition: MOTION-SENSOR on is false
+  action: set SECURITY-LIGHT status to Off
+
+- name: Smoke Alarm
+  condition: SMOKE-SENSOR alarm is true
+  action: set FIRE-ALARM on to true
+
+- name: Smoke Cleared
+  condition: SMOKE-SENSOR alarm is false
+  action: set FIRE-ALARM on to false
