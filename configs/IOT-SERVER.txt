@@ -30,9 +30,9 @@ automation-rules:
   action: set SECURITY-LIGHT status to Off
 
 - name: Smoke Alarm
-  condition: SMOKE-SENSOR alarm is true
+  condition: SMOKE-SENSOR level > 10
   action: set FIRE-ALARM on to true
 
 - name: Smoke Cleared
-  condition: SMOKE-SENSOR alarm is false
+  condition: SMOKE-SENSOR level < 5
   action: set FIRE-ALARM on to false
