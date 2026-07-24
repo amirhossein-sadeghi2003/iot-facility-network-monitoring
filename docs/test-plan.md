@@ -4,7 +4,7 @@ The final result must include both successful and blocked tests.
 
 | ID | Source | Destination | Expected Result | Status |
 |---|---|---|---|---|
-| T01 | Admin PC | Network devices through SSH | Allowed | Not tested |
+| T01 | Admin PC | Network devices through SSH | Allowed | Passed |
 | T02 | Staff PC | Approved services | Allowed | Not tested |
 | T03 | Staff PC | Network-device management | Blocked | Not tested |
 | T04 | IoT device | Registration server | Allowed | Not tested |

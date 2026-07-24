@@ -1,5 +1,10 @@
 hostname CORE-SW
 
+! A privileged local SSH account is configured in Packet Tracer.
+! Username and secret values are intentionally omitted from this public snapshot.
+ip domain-name facility.local
+ip ssh version 2
+
 vlan 10
  name ADMIN
 vlan 20
@@ -65,3 +70,8 @@ ip dhcp pool IOT
 ip dhcp pool GUEST
  network 192.168.40.0 255.255.255.0
  default-router 192.168.40.1
+
+line vty 0 4
+ login local
+ transport input ssh
+ exec-timeout 5 0

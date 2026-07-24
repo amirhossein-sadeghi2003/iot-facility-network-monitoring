@@ -1,5 +1,10 @@
 hostname ACCESS-SW1
 
+! A privileged local SSH account is configured in Packet Tracer.
+! Username and secret values are intentionally omitted from this public snapshot.
+ip domain-name facility.local
+ip ssh version 2
+
 vlan 10
  name ADMIN
 vlan 20
@@ -27,3 +32,14 @@ interface FastEthernet0/3
  switchport access vlan 20
  spanning-tree portfast
  no shutdown
+
+interface Vlan10
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+
+ip default-gateway 192.168.10.1
+
+line vty 0 15
+ login local
+ transport input ssh
+ exec-timeout 5 0

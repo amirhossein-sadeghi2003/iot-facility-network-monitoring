@@ -15,5 +15,7 @@
 | IoT registration server | `192.168.50.10` |
 | Monitoring and Syslog server | `192.168.50.20` |
 | Network administration PC | `192.168.10.10` |
+| ACCESS-SW1 management SVI | `192.168.10.2` |
+| ACCESS-SW2 management SVI | `192.168.10.3` |
 
-These values are provisional and may change after the Packet Tracer topology is built.
+These addresses are implemented in the current Packet Tracer topology.
