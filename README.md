@@ -1,74 +1,132 @@
 # IoT Facility Network Monitoring
 
-> Work in progress — Cisco Packet Tracer project
+Cisco Packet Tracer implementation of a segmented facility network with IoT devices, wireless access, centralized services, sensor-to-actuator automation, and restricted SSH management.
 
-I am building a segmented network for a small technical facility with administrative users, staff devices, guests, IoT sensors, and centralized monitoring services.
+The project models a small technical facility rather than a large campus network. Its main focus is separating user and device traffic, connecting IoT sensors through a registration server, verifying automated responses, and documenting both permitted and blocked access.
 
-The goal is to design a smaller operational network focused on IoT segmentation, access control, device monitoring, and documented verification rather than reproducing my previous campus network project.
+![Logical network topology](assets/logical-topology.png)
 
-## Planned Architecture
+*Logical topology showing the core and access switching layers, VLAN-based endpoints, wireless access points, servers, sensors, and actuators.*
 
-```mermaid
-flowchart LR
-    ADMIN[Admin VLAN 10]
-    STAFF[Staff VLAN 20]
-    GUEST[Guest VLAN 40]
-    DEV[IoT Sensors and Actuators]
+## Implemented Network
 
-    GW[Layer 3 Gateway]
-    IOT[IoT VLAN 30]
-    REG[IoT Registration Server]
-    MON[Monitoring Services]
+The current topology includes:
 
-    ADMIN --> GW
-    STAFF --> GW
-    GUEST --> GW
-    DEV --> IOT
-    IOT --> GW
-    IOT --> REG
-    GW --> MON
-```
+- one Cisco 3560 multilayer core switch;
+- two Cisco 2960 access switches;
+- trunk links carrying VLANs 10, 20, 30, 40, and 50;
+- inter-VLAN routing through switched virtual interfaces on the core switch;
+- DHCP pools for Admin, Staff, IoT, and Guest clients;
+- separate wireless access for IoT and Guest devices;
+- an IoT registration server and a monitoring server;
+- local SSH management on all three switches;
+- an SSH access policy that permits management only from the Admin VLAN.
 
-## Project Goals
-
-- Separate administrative, staff, guest, and IoT traffic.
-- Provide DHCP and inter-VLAN connectivity where required.
-- Restrict unnecessary access with ACLs.
-- Allow administrative access to network devices through SSH.
-- Register and monitor IoT devices.
-- Centralize timestamps and event logs where Packet Tracer support allows.
-- Verify both permitted and blocked traffic with documented tests.
-
-## Planned Network Segments
+## Network Segments
 
 | VLAN | Name | Subnet | Purpose |
 |---:|---|---|---|
-| 10 | ADMIN | `192.168.10.0/24` | Network administration |
-| 20 | STAFF | `192.168.20.0/24` | Internal employee devices |
-| 30 | IOT | `192.168.30.0/24` | Sensors and actuators |
-| 40 | GUEST | `192.168.40.0/24` | Isolated guest access |
-| 50 | SERVICES | `192.168.50.0/24` | Registration and monitoring services |
+| 10 | ADMIN | `192.168.10.0/24` | Administrative clients and network management |
+| 20 | STAFF | `192.168.20.0/24` | Internal staff devices |
+| 30 | IOT | `192.168.30.0/24` | Wireless sensors and actuators |
+| 40 | GUEST | `192.168.40.0/24` | Guest wireless clients |
+| 50 | SERVICES | `192.168.50.0/24` | IoT registration and monitoring services |
 
-## Planned Security Policy
+The core switch provides the default gateway for each VLAN using the `.1` address of the corresponding subnet.
 
-- Admin devices may manage network equipment.
-- Staff devices may access approved internal services.
-- IoT devices may communicate with required registration and monitoring services.
-- Guest devices must not reach administrative, staff, service, or IoT networks.
-- Unused switch ports will be disabled or assigned to an unused VLAN.
-- Access rules will be checked with both successful and blocked test cases.
+## IoT Monitoring and Automation
+
+The IoT devices connect through `IOT-AP` and register with the server in the Services VLAN.
+
+![IoT monitoring topology](assets/iot-monitoring-topology.png)
+
+*IoT subsystem containing the registration server, wireless sensors, and automated actuators.*
+
+The implemented automation rules are:
+
+| Sensor condition | Automated action |
+|---|---|
+| Temperature rises above `25°C` | Cooling fan changes to `High` |
+| Temperature falls below `22°C` | Cooling fan turns `Off` |
+| Motion is detected | Security light turns `On` |
+| Motion is no longer detected | Security light turns `Off` |
+| Smoke level rises above `10` | Fire alarm turns `On` |
+| Smoke level falls below `5` | Fire alarm turns `Off` |
+
+Different activation and deactivation thresholds are used for the temperature and smoke rules to avoid rapid state changes near a single threshold.
+
+The smoke scenario was tested inside a dedicated physical environment using an Old Car as a controllable smoke source. The alarm activated when the smoke level exceeded the configured threshold and returned to the off state after the source was disabled and the smoke level decreased.
+
+## SSH Management Security
+
+Management addresses are assigned in the Admin VLAN:
+
+| Device | Management address |
+|---|---|
+| `CORE-SW` | `192.168.10.1` |
+| `ACCESS-SW1` | `192.168.10.2` |
+| `ACCESS-SW2` | `192.168.10.3` |
+| `ADMIN-PC` | `192.168.10.10` |
+
+SSH version 2 and local authentication are enabled on all three switches.
+
+A standard ACL named `ADMIN-SSH` is applied inbound to the VTY lines:
+
+```text
+ip access-list standard ADMIN-SSH
+ permit 192.168.10.0 0.0.0.255
+ deny any
+```
+
+Verification confirmed that:
+
+- `ADMIN-PC` could establish SSH sessions with all three switches;
+- a Staff VLAN client could initially access switch management before the ACL was applied;
+- after applying the ACL, Staff SSH attempts were refused on all three switches;
+- normal ICMP connectivity remained available, confirming that the policy restricted VTY management rather than general routed traffic.
+
+Lab usernames and passwords are intentionally omitted from the public configuration snapshots and documentation.
+
+## Verification Status
+
+The repository contains a test plan and separate verification records.
+
+Currently verified milestones include:
+
+- SSH login from the Admin PC to all three switches;
+- blocked SSH management from the Staff VLAN;
+- smoke-triggered fire-alarm activation and deactivation;
+- temperature sensing inside the configured physical environment;
+- motion-triggered security-light behavior;
+- trunk operation across the core and access switches;
+- IoT device registration and online status.
+
+Broader inter-VLAN access-control tests, approved Staff services, Guest isolation, and monitoring-server integration remain future milestones.
 
 ## Repository Structure
 
 ```text
-assets/          Topology and verification screenshots
-docs/            Design, addressing, and test plans
-packet-tracer/   Packet Tracer project files
-verification/    Final test records and evidence
+assets/          Logical topology and IoT subsystem screenshots
+configs/         Public-safe switch and IoT configuration snapshots
+docs/            Addressing information, design notes, and verification plan
+packet-tracer/   Cisco Packet Tracer project file
+verification/    Recorded implementation and test evidence
 ```
 
-## Current Status
+## Current Limitations and Next Steps
 
-The project is currently in the planning and topology-design stage.
+The project is an active Packet Tracer prototype. The next technical milestones are:
 
-The first implementation milestone will be a working VLAN and trunk configuration with verified addressing. Screenshots and configuration evidence will be added only after the corresponding features work.
+- define the approved internal services available to Staff clients;
+- implement and verify broader inter-VLAN ACL policies;
+- isolate Guest clients from internal VLANs;
+- restrict IoT devices to required registration and service destinations;
+- configure and verify centralized logging or monitoring where Packet Tracer support allows;
+- disable or isolate unused switch ports;
+- complete the remaining test-plan entries with reproducible evidence.
+
+The simulation file is available at:
+
+```text
+packet-tracer/iot-facility-network-v1.pkt
+```
