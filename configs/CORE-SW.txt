@@ -71,7 +71,12 @@ ip dhcp pool GUEST
  network 192.168.40.0 255.255.255.0
  default-router 192.168.40.1
 
+ip access-list standard ADMIN-SSH
+ permit 192.168.10.0 0.0.0.255
+ deny any
+
 line vty 0 4
+ access-class ADMIN-SSH in
  login local
  transport input ssh
  exec-timeout 5 0

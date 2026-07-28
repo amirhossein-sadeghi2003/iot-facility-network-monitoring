@@ -6,7 +6,7 @@ The final result must include both successful and blocked tests.
 |---|---|---|---|---|
 | T01 | Admin PC | Network devices through SSH | Allowed | Passed |
 | T02 | Staff PC | Approved services | Allowed | Not tested |
-| T03 | Staff PC | Network-device management | Blocked | Not tested |
+| T03 | Staff PC | Network-device management | Blocked | Passed |
 | T04 | IoT device | Registration server | Allowed | Not tested |
 | T05 | IoT device | Admin network | Blocked | Not tested |
 | T06 | Guest client | Staff network | Blocked | Not tested |
