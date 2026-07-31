@@ -8,7 +8,7 @@ The final result must include both successful and blocked tests.
 | T02 | Staff PC | HTTP service on MONITOR-SERVER | Allowed | Passed |
 | T03 | Staff PC | Network-device management | Blocked | Passed |
 | T04 | IoT device | Registration server | Allowed | Passed |
-| T05 | IoT device | Admin network | Blocked | Not tested |
+| T05 | IoT device | Admin network | Blocked | Failed |
 | T06 | Guest client | Staff network | Blocked | Not tested |
 | T07 | Guest client | IoT network | Blocked | Not tested |
 | T08 | Network device | Monitoring server | Allowed | Not tested |
@@ -61,6 +61,32 @@ VLANs, register successfully, and publish its current state to the server.
 The test does not verify reconnect behavior after a wireless interruption, device
 re-registration after a server restart, or access restrictions from VLAN 30 to
 other network segments.
+
+## T05 Verification Evidence
+
+- Source: `TEMP-SENSOR` in VLAN 30
+- Source address: `192.168.30.23`
+- Destination: `Admin-pc` in VLAN 10
+- Protocol: ICMP
+- Expected result: Blocked
+- Baseline result: The PDU completed successfully
+- Observed result after reopening the saved file: The PDU completed successfully
+- Result: Failed
+
+## T05 Scope and Limitation
+
+The test confirms that the current persistent Packet Tracer configuration does not
+isolate VLAN 30 from VLAN 10.
+
+An extended ACL was tested on `Vlan30`. It blocked traffic from the IoT VLAN to the
+Admin VLAN while still allowing traffic to `IOT-SERVER`, and the ACL counters
+confirmed both deny and permit matches. However, after saving and reopening the
+Packet Tracer file, the ACL definition remained while its SVI binding was removed.
+Traffic from `TEMP-SENSOR` to `Admin-pc` was therefore allowed again.
+
+The experimental configuration was removed by restoring the committed Packet
+Tracer file. IoT-to-Admin isolation remains unimplemented and T05 is recorded as
+Failed rather than Passed.
 
 For every completed test, record:
 
