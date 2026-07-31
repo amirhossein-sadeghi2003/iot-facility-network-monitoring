@@ -7,7 +7,7 @@ The final result must include both successful and blocked tests.
 | T01 | Admin PC | Network devices through SSH | Allowed | Passed |
 | T02 | Staff PC | HTTP service on MONITOR-SERVER | Allowed | Passed |
 | T03 | Staff PC | Network-device management | Blocked | Passed |
-| T04 | IoT device | Registration server | Allowed | Not tested |
+| T04 | IoT device | Registration server | Allowed | Passed |
 | T05 | IoT device | Admin network | Blocked | Not tested |
 | T06 | Guest client | Staff network | Blocked | Not tested |
 | T07 | Guest client | IoT network | Blocked | Not tested |
@@ -39,6 +39,28 @@ The experimental ACL configurations were removed, and the Packet Tracer file was
 restored to the last known-good committed version. Therefore, T02 is marked Passed
 only for approved HTTP reachability. Selective Staff-to-Services filtering remains
 unimplemented and unverified.
+
+## T04 Verification Evidence
+
+- Source: `TEMP-SENSOR` in VLAN 30
+- Source address: `192.168.30.23`
+- Default gateway: `192.168.30.1`
+- Destination: `IOT-SERVER`
+- Destination address: `192.168.50.10`
+- Service: IoT Registration Server
+- Test method: Open the IoT Server device page from `Admin-pc`
+- Observed result: `TEMP-SENSOR` appeared online in the registered-device list
+- Telemetry evidence: The server displayed the current temperature value
+- Result: Passed
+
+## T04 Scope
+
+The test confirms that `TEMP-SENSOR` can reach the registration server across
+VLANs, register successfully, and publish its current state to the server.
+
+The test does not verify reconnect behavior after a wireless interruption, device
+re-registration after a server restart, or access restrictions from VLAN 30 to
+other network segments.
 
 For every completed test, record:
 
