@@ -11,7 +11,7 @@ The final result must include both successful and blocked tests.
 | T05 | IoT device | Admin network | Blocked | Runtime verified; not persistent |
 | T06 | Guest client | Staff network | Blocked | Runtime verified; not persistent |
 | T07 | Guest client | IoT network | Blocked | Runtime verified; not persistent |
-| T08 | Network device | Monitoring server | Allowed | Not tested |
+| T08 | Network device | Monitoring server | Allowed | Passed |
 | T09 | Triggered sensor | Configured actuator | Expected action occurs | Not tested |
 
 ## T02 Verification Evidence
@@ -101,6 +101,31 @@ other network segments.
 - Regression test: `Guest-laptop` could still reach its gateway at `192.168.40.1`
 - Persistence result: After saving and reopening the file, the PDU completed successfully
 - Result: Runtime behavior verified; persistent enforcement not demonstrated
+
+## T08 Verification Evidence
+
+- Source: `CORE-SW`
+- Source address: `192.168.50.1` on `Vlan50`
+- Destination: `MONITOR-SERVER`
+- Destination address: `192.168.50.20`
+- Service: Syslog over UDP port 514
+- Baseline: The Syslog service was enabled, but the server message table was empty
+- Connectivity test: `CORE-SW` successfully reached `192.168.50.20` with ICMP
+- Configuration: `logging 192.168.50.20`
+- Observed result: `MONITOR-SERVER` received messages from `192.168.50.1`
+- Message evidence: `%SYS-5-CONFIG_I` and `%SYS-6-LOGGINGHOST_STARTSTOP`
+- Persistence test: Save the switch configuration and Packet Tracer project, close the project, and reopen it
+- Persistence result: `show running-config | include logging` still displayed `logging 192.168.50.20`
+- Result: Passed
+
+## T08 Scope
+
+The test confirms that `CORE-SW` can send operational Syslog messages across VLAN
+50 to the monitoring server and that the remote logging destination remains
+configured after saving and reopening the Packet Tracer project.
+
+The test does not evaluate message delivery under packet loss, server failure,
+high event volume, or long-term log retention.
 
 ## SVI ACL Persistence Limitation
 
