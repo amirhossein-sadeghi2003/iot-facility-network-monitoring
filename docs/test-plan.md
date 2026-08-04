@@ -12,7 +12,7 @@ The final result must include both successful and blocked tests.
 | T06 | Guest client | Staff network | Blocked | Runtime verified; not persistent |
 | T07 | Guest client | IoT network | Blocked | Runtime verified; not persistent |
 | T08 | Network device | Monitoring server | Allowed | Passed |
-| T09 | Triggered sensor | Configured actuator | Expected action occurs | Not tested |
+| T09 | Triggered sensor | Configured actuator | Expected action occurs | Passed |
 
 ## T02 Verification Evidence
 
@@ -126,6 +126,34 @@ configured after saving and reopening the Packet Tracer project.
 
 The test does not evaluate message delivery under packet loss, server failure,
 high event volume, or long-term log retention.
+
+## T09 Verification Evidence
+
+- Sensor: `SMOKE-SENSOR`
+- Actuator: `FIRE-ALARM`
+- Trigger condition: Smoke level greater than `10`
+- Expected action: Set `FIRE-ALARM` to On
+- Clear condition: Smoke level less than `5`
+- Expected action: Set `FIRE-ALARM` to Off
+- Test method: Manually change the smoke level and observe the actuator state
+- Trigger result: The fire alarm turned on when the smoke level exceeded `10`
+- Clear result: The fire alarm turned off when the smoke level dropped below `5`
+- Result: Passed
+
+### T09 Evidence Images
+
+The first image shows the enabled automation conditions. The second image shows
+the registered IoT devices and their current status.
+
+![T09 automation conditions](images/test-evidence/t09-automation-conditions.png)
+
+![T09 IoT device status](images/test-evidence/t09-iot-device-status.png)
+
+## T09 Scope
+
+The test confirms that the configured smoke thresholds control the fire alarm in
+both directions. It does not measure response latency, repeated-trigger behavior,
+or recovery after an IoT server or wireless interruption.
 
 ## SVI ACL Persistence Limitation
 
