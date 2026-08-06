@@ -30,6 +30,9 @@ interface FastEthernet0/2
 
 ip routing
 
+! Send switch Syslog messages to MONITOR-SERVER.
+logging 192.168.50.20
+
 interface Vlan10
  ip address 192.168.10.1 255.255.255.0
  no shutdown
