@@ -18,7 +18,7 @@ The current topology includes:
 - inter-VLAN routing through switched virtual interfaces on the core switch;
 - DHCP pools for Admin, Staff, IoT, and Guest clients;
 - separate wireless access for IoT and Guest devices;
-- an IoT registration server and a monitoring server;
+- an IoT registration server and a monitoring server receiving Syslog from `CORE-SW`;
 - local SSH management on all three switches;
 - an SSH access policy that permits management only from the Admin VLAN.
 
@@ -89,19 +89,25 @@ Lab usernames and passwords are intentionally omitted from the public configurat
 
 ## Verification Status
 
-The repository contains a test plan and separate verification records.
+All entries in the verification plan have been evaluated.
 
-Currently verified milestones include:
+Verified results include:
 
-- SSH login from the Admin PC to all three switches;
-- blocked SSH management from the Staff VLAN;
-- smoke-triggered fire-alarm activation and deactivation;
-- temperature sensing inside the configured physical environment;
-- motion-triggered security-light behavior;
-- trunk operation across the core and access switches;
-- IoT device registration and online status.
+- Admin SSH access to all three switches and blocked Staff SSH management;
+- Staff access to the approved HTTP service on `MONITOR-SERVER`;
+- IoT device registration and telemetry visibility on `IOT-SERVER`;
+- runtime blocking of IoT-to-Admin traffic;
+- runtime blocking of Guest access to the Staff and IoT networks;
+- Syslog delivery from `CORE-SW` to `MONITOR-SERVER`, retained after saving and reopening the project;
+- smoke-triggered fire-alarm activation and clearing.
 
-Broader inter-VLAN access-control tests, approved Staff services, Guest isolation, and monitoring-server integration remain future milestones.
+The IoT and Guest ACL policies behaved correctly during runtime, but Packet
+Tracer `9.0.0.0810` did not retain their `ip access-group` bindings after the
+project was saved, closed, and reopened. Those tests are therefore recorded as
+`Runtime verified; not persistent`, rather than fully passed.
+
+Detailed methods, observed results, limitations, and evidence images are available
+in [`docs/test-plan.md`](docs/test-plan.md).
 
 ## Repository Structure
 
@@ -115,15 +121,24 @@ verification/    Recorded implementation and test evidence
 
 ## Current Limitations and Next Steps
 
-The project is an active Packet Tracer prototype. The next technical milestones are:
+This repository is a completed Packet Tracer lab prototype with several explicit
+simulation and test limitations:
 
-- define the approved internal services available to Staff clients;
-- implement and verify broader inter-VLAN ACL policies;
-- isolate Guest clients from internal VLANs;
-- restrict IoT devices to required registration and service destinations;
-- configure and verify centralized logging or monitoring where Packet Tracer support allows;
-- disable or isolate unused switch ports;
-- complete the remaining test-plan entries with reproducible evidence.
+- Packet Tracer `9.0.0.0810` retains the extended ACL definitions but removes their
+  SVI `ip access-group` bindings after Save/Reopen, so persistent enforcement for
+  T05, T06, and T07 is not demonstrated;
+- T02 verifies Staff HTTP reachability only; selective Staff-to-Services filtering
+  remains unimplemented;
+- centralized logging has been verified from `CORE-SW`, but not from both access
+  switches or under server failure, packet loss, high event volume, or long-term
+  retention;
+- IoT reconnect behavior after a wireless interruption or server restart has not
+  been tested;
+- unused switch-port hardening remains outside the current scope.
+
+Useful follow-up work would be to reproduce the ACL policies on a platform that
+preserves SVI bindings, extend Syslog coverage to the access switches, and test
+IoT reconnect and recovery behavior.
 
 The simulation file is available at:
 
